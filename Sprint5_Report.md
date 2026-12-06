@@ -9,7 +9,7 @@ https://github.com/BandyElm13/CS-457-Project-BattleShip-With-Money
 
 [![Sprint 5 video walkthrough](https://img.youtube.com/vi/p2rVnFITAk4/hqdefault.jpg)](https://youtu.be/p2rVnFITAk4)
 
-**Video link:** https://youtu.be/p2rVnFITAk4
+**Video link:** https://youtu.be/KC5A8966sZs
 
 # Part A: Impairment & Stateful Reconnection Testing
 
