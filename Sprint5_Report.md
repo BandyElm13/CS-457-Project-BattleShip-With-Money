@@ -93,10 +93,6 @@ What this means:
 - So the impairment hits both directions. The retransmissions above are the server recovering from loss going out, and this dup ACK is the server noticing loss coming in.
 - It was only one duplicate. The game sends short messages with long gaps, so there are rarely three duplicate ACKs in a row, and that is the number needed for a fast retransmit. Most recoveries here were done by the RTO timer, which is why the retransmissions are seconds apart.
 
-### RTT and delay
-
-![Wireshark RTT / delta time](Images/sprint5_wireshark_rtt_delta.png)
-
 
 ### How the server holds a dropped player
 
@@ -137,14 +133,6 @@ python3 -u client.py -i server.harvey.edu -p 5000 -n X
 
 **My Sprint 5 run (60 s window).**
 
-Server disconnect log:
-
-![Server disconnect log](Images/sprint5_server_disconnect_log.png)
-
-Client reconnect log:
-
-![Client reconnect log](Images/sprint5_client_reconnect_log.png)
-
 <!-- TODO (Tyler): paste your real terminal output here, or delete this block if the two screenshots above are enough. Keep it to what your terminal actually printed.
 
 SERVER:
@@ -181,7 +169,7 @@ The server is **multithreaded** using the `threading` module, not `selectors`. T
 | **Overhead** | One OS thread (and its stack) per client. Fine for a two-player game and a few sessions. | One thread total, very small per-client cost. |
 | **Context switching** | The OS switches between threads, and Python's GIL means only one thread runs Python at a time. For a turn-based game that mostly waits on sockets, this does not matter. | No thread switching, but one slow handler blocks everyone. |
 | **Locks and queues** | I need real locks (RLock, Lock, send lock) and I have to keep the lock order straight. A mistake means a race or a deadlock. | Little or no locking, since one thread touches all state. |
-| **State isolation** | Easy to reason about per client: each thread has a simple blocking loop, and each `GameSession` is its own object. | Per-connection state has to be tracked by hand in a table, and half-read frames have to be tracked per socket. |
+| **State isolation** | Easy to reason about per client: each thread has a simple blocking loop, and each GameSession is its own object. | Per-connection state has to be tracked by hand in a table, and half-read frames have to be tracked per socket. |
 | **Scalability** | Gets heavy with hundreds or thousands of connections (thread count, memory). | Scales much better to many idle connections. |
 | **Timers** | `threading.Timer` is easy to use but adds more threads that must lock correctly. | Timers live in the same loop, so they are simpler to coordinate. |
 
@@ -211,12 +199,4 @@ The Game handles states reconnects sendion g and reciving very well. the 4 bytes
 
 The code could be refactoed and be explained better
 
-- **The client has no auto-reconnect loop.** If the connection drops, the client prints that the connection was lost and exits. I have to start it again by hand with the same name, and I have to do it inside the rejoin window. A retry loop that reconnects and reuses the `REJOIN` handling would fix this.
-- **Identity is the player name only.** Whoever types the same name during the grace period gets that seat. There is no token or password. A short random token handed out at `JOIN` and checked on rejoin would stop someone taking over a seat.
-- **State is only in memory.** If the server stops or restarts, every game, board and money total is gone. After `GAME_OVER` it is purged on purpose, so there are no permanent wallets. Saving to a file or a database would be needed for that.
-- **Column/row input is easy to mix up.** Targets are `x y`, which is column then row, zero-based. When I tested, a shot that "should have been a hit" was a miss when I typed the numbers in row, column order. The game logic is correct. The prompt wording is the problem, and it could say "column row" and label the axes more clearly.
-- **The default rejoin window is only 30 seconds.** That is tight when a relaunch plus a lossy connection can take several seconds. I used `--rejoin-timeout 60` for the demo, but the default should probably be longer.
-- **Smaller things.** A disconnect in the lobby is not held (the player is just removed). If both players disconnect, the game ends immediately. Choosing to quit mid-game still starts the hold instead of an instant forfeit. After a hit the same player shoots again, which surprised me at first (it is intended, but the client could say so).
-- **Connect timeout.** The client gives up after 10 seconds when connecting. With 10% loss and a lost SYN, that can fail, and I just run the command again.
-
----
+The cosole ask for x y cordinate pairs but the server process the reponce by y x pairs instead
