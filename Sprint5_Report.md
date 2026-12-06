@@ -55,7 +55,7 @@ TCP is reliable, so the game never sees a lost packet. It just gets it late. Wit
 
 ### Retransmissions (`tcp.analysis.retransmission`): 6 frames
 
-![Wireshark retransmission filter](Images/sprint5_wireshark_retransmission.png)
+![Wireshark retransmission filter](Images/Retransmission.png)
 
 All 6 retransmitted frames are sent **by the server** (192.168.20.100:5000). That fits the setup, since the server sits directly behind the impaired link and sends most of the game traffic (boards, turn notices, hit/miss, money).
 
@@ -79,7 +79,7 @@ Notes on the table:
 
 ### Duplicate ACK (`tcp.analysis.duplicate_ack`): 1 frame
 
-![Wireshark duplicate ACK filter](Images/sprint5_wireshark_dup_ack.png)
+![Wireshark duplicate ACK filter](Images/TripDupACk.png)
 
 | Frame | Time | Direction | Info | Seq | Ack | TCP payload |
 |-------|------|-----------|------|-----|-----|-------------|
